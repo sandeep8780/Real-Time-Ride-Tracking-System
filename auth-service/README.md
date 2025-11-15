@@ -1,0 +1,1 @@
+Auth service placeholder. Build with mvn package.

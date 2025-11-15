@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <title>Ride Frontend</title>
+    <link rel="stylesheet" href="styles.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+  </head>
+
+  <body>
+    <header>
+      <div class="logo">Ride<span>X</span></div>
+      <nav>
+        <a href="index.html" class="active">Home</a>
+        <a href="services.html">Services</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1>Real-Time Ride Tracking</h1>
+      <p>See live driver locations powered by Kafka + WebSocket</p>
+    </section>
+
+    <section class="live-box">
+      <h2>Live Driver Location Feed</h2>
+      <div class="log-container">
+        <pre id="log">Connecting...</pre>
+      </div>
+    </section>
+
+    <script>
+      const log = document.getElementById('log');
+
+      // FINAL FIX - connect to location-service port
+      const socket = new SockJS('http://localhost:8083/ws-location');
+
+      const stompClient = Stomp.over(socket);
+
+      stompClient.connect({}, function(frame) {
+        log.textContent = 'Connected. Subscribing...\n';
+        stompClient.subscribe('/topic/driver-location', function(message) {
+          log.textContent += message.body + '\n';
+        });
+      }, function(err){
+        log.textContent = 'WS error: ' + err;
+      });
+    </script>
+
+  </body>
+</html>
